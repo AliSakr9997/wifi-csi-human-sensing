@@ -57,15 +57,34 @@ def parse_csi_line(line):
     return meta, vals
 
 def heartbeat_worker():
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     while True:
         try:
+            local_ips = set()
+            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                ip = info[4][0]
+                if not ip.startswith("127."):
+                    local_ips.add(ip)
+            for ip in local_ips:
+                try:
+                    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+                    s.bind((ip, 0))
+                    parts = ip.split(".")
+                    bcast = f"{parts[0]}.{parts[1]}.{parts[2]}.255"
+                    s.sendto(b"CSI_STUDIO_DISCOVER", (bcast, 9001))
+                    s.sendto(b"CSI_STUDIO_DISCOVER", ("255.255.255.255", 9001))
+                    s.close()
+                except Exception:
+                    pass
+            # Fallback broadcast using default routing table
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
             s.sendto(b"PING", ("192.168.2.255", UDP_PORT))
-            s.sendto(b"PING", ("192.168.2.3", UDP_PORT))
+            s.sendto(b"CSI_STUDIO_DISCOVER", ("192.168.2.255", 9001))
+            s.close()
         except Exception:
             pass
-        time.sleep(2.0)
+        time.sleep(1.5)
 
 def udp_worker():
     global record_file_handle
