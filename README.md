@@ -22,6 +22,19 @@
 
 The latest milestone turns the hardware-recorded CSI stream into an ML-ready dataset. It adds a six-stage cleaning pipeline (CSI parsing, null-subcarrier masking, Hampel despiking, 0.2–10 Hz Butterworth filtering, z-score normalization, and spatial PCA), validation reports comparing empty-room and walking recordings, and a sliding-window feature extractor. The resulting `data/extracted_features.csv` contains **656 labeled feature vectors with no missing values** for downstream classifier development.
 
+### WiFall transfer study
+
+The repository also includes a reproducible **binary Still/Motion** transfer experiment comparing public WiFall ESP32-S3 captures with the in-house ESP32-WROOM-32 recordings. It uses shared CSI parsing/features, person- and recording-disjoint evaluation, and training-only scaling; run `python tools/wifall_transfer.py --download-wifall` to download WiFall and generate the model/results. See [the experiment guide](docs/wifall-transfer.md) for the first run's results: the selected candidate missed all held-out native motion windows, so it is **not ready for dashboard deployment**. This binary task is **not fall detection**.
+
+For the project's broader multi-class motion goal, [the WiFall similarity report](docs/wifall_similarity_report.pdf) compares the original activity taxonomies and matched walking features, and recommends how to expand native recordings before using WiFall for augmentation. Regenerate it with `python tools/generate_wifall_similarity_report.py --download-wifall`; its Markdown source is `docs/wifall_similarity_report.md`.
+
+The [WiFall re-benchmark report](docs/wifall_rebenchmark_report.pdf) reruns the
+prior report's in-domain and bidirectional transfer accuracy measures using the
+shared feature pipeline and group-disjoint splits. It also reports balanced
+accuracy to show the effect of class imbalance; its results are not a controlled
+apples-to-apples comparison with the earlier report. Regenerate it with
+`python tools/generate_wifall_rebenchmark.py` after creating the feature table.
+
 ---
 
 ## 🏛️ System Architecture
