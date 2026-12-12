@@ -28,7 +28,7 @@ To ensure signal integrity before building filter stages, the physical link and 
 | System Parameter | Value | Technical Context |
 | :--- | :--- | :--- |
 | **Transmitter (TX Node)** | ESP32-WROOM-32 (Ali Board) | Broadcasts raw CSI sounding frames at 60 Hz on Wi-Fi Channel 11. |
-| **Receiver (RX Node)** | ESP32-WROOM-32 (Sabi Board) | Station client connected to dedicated router; streams CSI via UDP. |
+| **Receiver (RX Node)** | ESP32 (Ahmed Board) | Station client connected to the router; streams CSI via UDP/cloud. |
 | **Wi-Fi Modulation** | 802.11n HT20 | 20 MHz bandwidth, 2.462 GHz center frequency ($\lambda \approx 12.2\text{ cm}$). |
 | **Effective Packet Rate ($f_s$)** | **$58.7\text{ packets/sec}$** | Mean sampling interval $\Delta t = 17.03\text{ ms}$ ($>98\%$ delivery reliability). |
 | **Raw Subcarrier Dimension** | 128 complex pairs | Interleaved signed $(I, Q)$ values per packet. |
@@ -37,7 +37,7 @@ To ensure signal integrity before building filter stages, the physical link and 
 ```mermaid
 flowchart LR
     TX["Ali Board (TX)<br/>60 Hz Beacon on Ch 11"] -- "2.4 GHz RF Multipath" --> Human["Human Movement<br/>(Doppler Shift)"]
-    Human --> RX["Sabi Board (RX)<br/>Captures Raw CSI"]
+    Human --> RX["Ahmed Board (RX)<br/>Captures Raw CSI"]
     RX -- "UDP Port 9000" --> PC["Host Laptop (Ethernet)<br/>192.168.2.2"]
     PC --> Pipeline["Role 2 DSP Pipeline &<br/>Feature Extractor"]
     Pipeline --> ML["Role 3: ML Dataset<br/>(extracted_features.csv)"]

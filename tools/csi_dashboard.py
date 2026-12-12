@@ -392,7 +392,7 @@ HTML_PAGE = """<!doctype html>
                   <span class="font-bold text-base text-slate-900 tracking-tight">CSI Sensing Hub</span>
                   <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">M3 Verified</span>
                </div>
-               <span class="text-[11px] text-slate-500 block -mt-0.5">Ali Board & Sabi Board</span>
+               <span class="text-[11px] text-slate-500 block -mt-0.5">Ali Board & Ahmed Board</span>
             </div>
          </a>
 
@@ -492,7 +492,7 @@ HTML_PAGE = """<!doctype html>
                   <span class="text-blue-600 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-violet-600">Powered by Wi-Fi CSI signals.</span>
                </h1>
                <p class="text-slate-600 text-lg leading-relaxed max-w-2xl mx-auto">
-                  Stream subcarrier perturbations in real-time between <strong>Ali Board (TX)</strong> and <strong>Sabi Board (RX)</strong>. Record labeled datasets and inspect signal metrics with zero CLI friction.
+                  Stream subcarrier perturbations in real-time from <strong>Ahmed Board (RX)</strong> and compare them with <strong>Ali Board (TX)</strong> experiments. Record labeled datasets and inspect signal metrics with zero CLI friction.
                </p>
             </div>
 
@@ -662,16 +662,16 @@ HTML_PAGE = """<!doctype html>
                         <p class="text-xs text-slate-500">60 pkt/s &middot; Standalone 5V Power &middot; Ch 11</p>
                      </div>
 
-                     <!-- Sabi Board -->
+                     <!-- Ahmed Board -->
                      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
                         <div class="flex items-center justify-between mb-1.5">
                            <div class="flex items-center gap-2">
                               <span class="text-base">🛰️</span>
-                              <strong class="text-sm font-semibold text-slate-900">Sabi Board</strong>
+                              <strong class="text-sm font-semibold text-slate-900">Ahmed Board</strong>
                            </div>
                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800">Receiver</span>
                         </div>
-                        <p class="text-xs text-slate-500">ESP32 &middot; MAC: <code class="text-slate-700">28:56:2f:49:59:58</code></p>
+                        <p class="text-xs text-slate-500">ESP32 &middot; MAC: <code class="text-slate-700">68:fe:71:0c:5e:00</code></p>
                         <p class="text-xs text-slate-500">Wi-Fi UDP &rarr; Port 9000 &middot; 128 Subcarriers</p>
                      </div>
 
@@ -718,7 +718,7 @@ HTML_PAGE = """<!doctype html>
                </div>
 
                <div class="md:px-8 lg:px-12">
-                  <p class="text-4xl font-medium tracking-tight text-violet-600">Sabi Board</p>
+                  <p class="text-4xl font-medium tracking-tight text-violet-600">Ahmed Board</p>
                   <p class="mt-4 font-semibold text-lg">Subcarrier CSI Receiver</p>
                   <p class="mt-2 text-sm text-slate-600 leading-relaxed">
                      ESP32-D0WD-V3 capturing 128 complex subcarrier values per packet. Connects to Wi-Fi and streams live UDP data to your laptop on port 9000 at &gt;99.8% delivery.
@@ -878,7 +878,7 @@ HTML_PAGE = """<!doctype html>
 
                <div class="faq-item border border-slate-300 rounded-xl" data-open="false">
                   <button class="faq-btn cursor-pointer w-full rounded-xl flex items-center justify-between gap-4 px-6 py-5 text-left font-medium bg-white hover:bg-gray-50 transition-colors focus:outline-none">
-                     Do Ali Board and Sabi Board need to be plugged into the laptop?
+                     Do Ali Board and Ahmed Board need to be plugged into the laptop?
                      <svg class="faq-chevron size-4 text-slate-400 transition-transform" viewBox="0 0 12 12" fill="none">
                         <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
                      </svg>
@@ -886,7 +886,7 @@ HTML_PAGE = """<!doctype html>
                   <div class="faq-body grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out">
                      <div class="overflow-hidden">
                         <div class="px-6 pb-6 pt-4 border-t border-slate-200 text-slate-600 leading-relaxed text-sm">
-                           <strong>No!</strong> Neither board needs a serial connection for data logging anymore. Ali Board (Transmitter) only requires 5V power from any phone charger or powerbank anywhere in the room. Sabi Board (Receiver) connects to the TEData router over Wi-Fi and streams all packets via UDP directly to your PC.
+                           <strong>No!</strong> Neither board needs a serial connection for data logging. Ali Board (optional transmitter) requires 5V power. Ahmed Board connects to the Wi-Fi router and streams CSI packets via UDP or cloud storage.
                         </div>
                      </div>
                   </div>

@@ -41,7 +41,7 @@ apples-to-apples comparison with the earlier report. Regenerate it with
 
 ```mermaid
 flowchart LR
-    A["Ali Board (TX)<br/>ESP32 NodeMCU-32S<br/>(ESP-NOW 60Hz, Ch11)"] -->|"Multipath RF Distortions<br/>(Human Body Reflections)"| B["Sabi Board (RX)<br/>ESP32 NodeMCU-32S<br/>(CSI Promiscuous Sniffer)"]
+    A["Ali Board (TX)<br/>ESP32 NodeMCU-32S<br/>(ESP-NOW 60Hz, Ch11)"] -->|"Multipath RF Distortions<br/>(Human Body Reflections)"| B["Ahmed Board (RX)<br/>ESP32 Router-Connected Receiver"]
     B -->|"Wi-Fi STA (UDP Port 9000)<br/>58.8 pkt/s Unicast"| C["Dedicated TEData Router<br/>(Project_CSI_Router)<br/>192.168.2.1"]
     C -->|"100 Mbps Ethernet<br/>Isolated CSI Subnet"| D["Host PC / Laptop<br/>(192.168.2.2:9000)<br/>Dual-Network Protected"]
     D --> E["CSI Sensing Studio<br/>tools/csi_dashboard.py<br/>(Tailwind v4 UI, Port 8080)"]
@@ -68,7 +68,7 @@ flowchart LR
 - **Status:** **100% Hardware-Verified & Certified.**
 - **Completed Deliverables:**
   1. **Transmitter Node ("Ali Board"):** ESP32 configured with ESP-IDF v5.4.4 transmitting ESP-NOW frames at **60 Hz** on Channel 11 (HT20 bandwidth). Powered autonomously from any 5V USB power bank with no PC data link required.
-  2. **Receiver Node ("Sabi Board"):** ESP32 configured with promiscuous CSI capture, extracting 128 complex subcarrier values and streaming UDP packets to the host PC on port 9000.
+  2. **Receiver Node ("Ahmed Board"):** ESP32 configured to connect to the router, capture CSI, and stream it to UDP or the cloud.
   3. **High-Speed UDP Transport:** Proven **99.8% packet delivery rate** with a median jitter of 1.29 ms, resolving USB-serial UART bottleneck.
   4. **Dual-Network Isolation:** Automated scripts (`tools/fix_csi_network.bat`) assigning static IP `192.168.2.2` with zero default gateway, keeping host home Wi-Fi Internet intact.
   5. **CSI Sensing Studio Web Dashboard:** Standalone HTTP server (`tools/csi_dashboard.py` on port 8080) with Tailwind CSS v4, live 128-subcarrier visualizer, instant dataset recorder, and file analyzer.
@@ -141,7 +141,7 @@ pip install -r requirements.txt
 ### 2. Connect the Physical Hardware
 1. **Router:** Power on the dedicated router (`Project_CSI_Router`). Connect an Ethernet cable from **LAN 1** into your laptop.
 2. **Ali Board (TX):** Plug into any 5V USB wall adapter or portable power bank anywhere in the room.
-3. **Sabi Board (RX):** Plug into your laptop via Micro-USB (COM port).
+3. **Ahmed Board (RX):** Connect it to a 5V power source and configure it to join the target Wi-Fi network.
 4. **Network Optimizer (Run once as Admin):**
    - Right-click `tools/fix_csi_network.bat` and select **"Run as administrator"**.
    - *(Locks Ethernet to static 192.168.2.2 with no gateway, keeping home Wi-Fi Internet working!)*
@@ -202,7 +202,7 @@ The feature matrix is written to `data/extracted_features.csv` and can be loaded
 │   ├── fix_csi_network.bat               # Windows 1-click dual-network optimizer (Admin)
 │   ├── fix_csi_network.ps1               # PowerShell network optimizer script
 │   └── tailwind.js                       # Local offline Tailwind CSS runtime
-├── build_flash_recv.bat                  # 1-click ESP-IDF build & flash helper for Sabi Board
+├── build_flash_recv.bat                  # 1-click ESP-IDF build & flash helper for Ahmed Board
 ├── HANDOVER.md                           # Detailed engineering handover notes
 ├── TEAM_SETUP_AND_STATUS_REPORT.md       # Teammate router setup & technical status report
 └── requirements.txt                      # Python dependencies
@@ -218,7 +218,7 @@ The feature matrix is written to `data/extracted_features.csv` and can be loaded
 - **Transmit Protocol:** ESP-NOW 60 Hz (`1a:00:00:00:00:00`)
 - **Transport:** UDP Unicast to `192.168.2.2:9000` via AP `Project_CSI_Router`
 
-To flash Sabi Board (RX) from clean clone:
+To flash Ahmed Board (RX) from clean clone:
 ```bash
 # Apply patch to external esp-csi repo
 cd firmware/esp-csi

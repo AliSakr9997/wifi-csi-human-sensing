@@ -31,17 +31,10 @@ below was measured, not taken from the proposal.
   then run `tools\board-flashing\flash_b1_send.py`. Details in §6.
 - Role: transmitter only. Powers autonomously from any 5V USB charger/powerbank.
 
-### Board 2 — spare (ESP8266, not CSI-capable)
-- Chip: ESP8266EX, crystal: 26 MHz
-- MAC: `2c:f4:32:18:fd:b3`
-- **Do not use for CSI.** The ESP8266 has no CSI receiver API in ESP-IDF; its
-  legacy "CSI" interface cannot reproduce the merged subcarrier data the ESP32 gives.
-- Role: plain transmitter / spare only.
-
-### Board 3 — "Sabi Board" (CSI Receiver, ESP32)
-- Chip: ESP32-D0WD-V3, silicon rev v3.1
-- MAC: `28:56:2f:49:59:58`
-- USB bridge: CP2102 on **COM4**
+### Ahmed Board (Router-Connected Receiver, ESP32)
+- Firmware: `csi_recv_router`
+- Role: connects to the customer router, triggers ping traffic, receives CSI, and
+  streams it to UDP/cloud destinations.
 - Download mode: **automatic** when the ESP-IDF flasher connects (no button sequence
   needed normally).
 - Role: receiver; streams 128 complex subcarriers via Wi-Fi UDP (port 9000) to PC.
@@ -97,7 +90,7 @@ Path prefixes below are `firmware/esp-csi/examples/get-started/`.
 ### M1 — Firmware build & flash
 - Built the `esp-csi/get-started` examples for the **classic ESP32** target
   (`idf.py set-target esp32`, not esp32s3).
-- Flashed csi_send to Board 1 and csi_recv to Board 3.
+- Historical captures used csi_send on Ali Board and csi_recv on the former receiver board.
 - Confirm the RX serial banner / keepalives before starting a long capture.
 
 ### M2 — Data-quality measurement (the definitive baseline)
@@ -141,7 +134,7 @@ cmd /c "call E:\Espressif\esp-idf\export.bat && idf.py set-target esp32 && idf.p
   (Helper: `tools\board-flashing\flash_b1_send.py`, plus
   `esp_bootmode.py` / `esp_boot_hold.py` / `esp_polarity_probe.py` /
   `esp_rom_banner.py` in the same folder were built to debug this exact issue.)
-- **Board 3 (RX)**: does not need the BOOT button; plug in on COM4 and flash.
+- Current router-connected firmware is flashed to Ahmed Board using `csi_recv_router`.
 
 ### 6.3 Capture (the M2 repro)
 ```powershell
@@ -194,15 +187,15 @@ so the clickable path is `tools\board-flashing\` in this repository.
 
 | ID  | Risk | Mitigation |
 |-----|------|------------|
-| H-01 | Proposal assumed 3x ESP32-S3; we actually have 2x ESP32 + 1x ESP8266 | Use `idf.py set-target esp32`; classify ESP8266 as TX-only/spare |
+| H-01 | The proposal assumed 3x ESP32-S3; the current inventory is Ali Board plus Ahmed Board | Use `idf.py set-target esp32` for ESP32-family work |
 | H-02 | Board 1 needs BOOT-button hold to enter download mode | Documented procedure + `flash_b1_send.py` helper |
-| H-03 | All configured/serial links hang off COM4 | Use only one board at a time on COM4; write a COM-lane map in M3 |
+| H-03 | Historical USB captures used COM4 | Current Ahmed Board data transport is network-based |
 | H-04 | 4 MB flash is a tight budget for larger CSI apps | Prepared vendor-nodes; lower OTA/asset goals if needed |
 | H-05 | MAC `ec:64:c9:7b:0b:a0` differs from proposal's assumed Skylake-era MACs | Logging layer uses burned MAC as identity |
-| H-06 | ESP8266 not CSI-capable | Flagged in M0 and removed from CSI path |
+| H-06 | Former spare board is no longer in the inventory | Removed from all active hardware roles |
 | H-07 | Room geometry assumptions untested | Riskcs are M3-P4; leave geometry to a labelled experiment |
 | H-08 | ESP-IDF v5.4.4 is a specific, non-portable local install | Pin the exact version in HANDOVER (this file) and project docs |
-| H-09 | CP2102 ↔ UART20 is a serial bottleneck (Run 1 jitter/loss) | Made `sys_config` simpler and dropped to HT20 @ 60 pkt/s |
+| H-09 | Historical CP2102 UART capture was a serial bottleneck | Ahmed Board uses UDP/cloud transport |
 | H-10 | First CSI frame after `esp_wifi_set_csi(true)` is `first_word_invalid` | Capture script should ignore/discard the very first CSI word; revisit in M3-P2 |
 
 Not every risk detail is repeated here; the longer-form table lives in
@@ -225,16 +218,10 @@ All core Milestone 3 work packages have been completed and verified on physical 
 
 ## 10. Hardware purchase recommendation
 
-- **Recommended**: 1x additional ESP32 **classic** (not S3, not ESP8266).
-  Reason: the 2 nodes already installed use classic ESP32; mixing S3/D0WD
-  families in the same CSI mesh complicates calibration and rate mapping,
-  and ESP8266 is excluded (H-06).
-- **Also useful (2nd purchase)**: another CP2102-compatible USB↔UART bridge
-  (or a board that already integrates one) so the third node can occupy a
-  COM port **other than COM4** — this avoids the COM4 contention risk (H-03).
-- The ESP8266 (Board 2) is not worth buying more of for this project.
-- Optional future investment, not required for M3: a second CP2102 with
-  ≥2 ports (e.g., CH340-based 4-port) to run several CSI nodes without unplug cycles.
+- **Future option**: add a third ESP32 if multi-node or spatial coverage becomes a
+  validated requirement.
+- Former spare and former receiver boards are not part of the current
+  hardware plan.
 
 ## 11. Open questions to ask the friend
 

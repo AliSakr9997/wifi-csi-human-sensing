@@ -289,7 +289,7 @@ html = f"""<!DOCTYPE html>
                 </tr>
                 <tr>
                     <td><strong>Receiver (RX Node)</strong></td>
-                    <td>ESP32-WROOM-32 (Sabi Board)</td>
+                    <td>ESP32 (Ahmed Board)</td>
                     <td>Station client attached to dedicated router; streams CSI via UDP port 9000.</td>
                 </tr>
                 <tr>

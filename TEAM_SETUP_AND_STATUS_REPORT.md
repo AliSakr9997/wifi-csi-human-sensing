@@ -30,7 +30,7 @@ If you are receiving this project hardware and want to start capturing and visua
 
 ### What You Need in Front of You
 1. **Ali Board (Transmitter / TX):** NodeMCU-32S ESP32 labeled *Ali Board*.
-2. **Sabi Board (Receiver / RX):** NodeMCU-32S ESP32 labeled *Sabi Board*.
+2. **Ahmed Board (Receiver / RX):** ESP32 configured for router-linked CSI capture.
 3. **Dedicated Wi-Fi Router:** The pre-configured TEData router (or a new router configured via Section 2).
 4. **PC / Laptop:** Running Windows 10/11 with Python 3.10+ installed.
 5. **Cables:** 1x RJ45 Ethernet cable, 2x Micro-USB power cables.
@@ -41,7 +41,7 @@ If you are receiving this project hardware and want to start capturing and visua
    - Plug the Ethernet cable from **LAN Port 1** of the router directly into your laptop's Ethernet port.
 2. **Power Both ESP32 Boards:**
    - Plug **Ali Board (TX)** into any 5V USB charger or power bank anywhere in the room. (No PC connection needed).
-   - Plug **Sabi Board (RX)** into your laptop's USB port (or a 5V charger).
+   - Plug **Ahmed Board (RX)** into a 5V charger or power bank.
 3. **Fix Windows Network Metric (Crucial!):**
    - Right-click `tools/fix_dual_network.bat` and select **"Run as administrator"**.  
      *(This ensures your laptop keeps working home Wi-Fi for Internet while reading CSI over Ethernet).*
@@ -57,7 +57,7 @@ If you are receiving this project hardware and want to start capturing and visua
 
 ## 2. Router Configuration Guide (Configuring a New or Existing Router)
 
-The receiver firmware on **Sabi Board** is configured to connect to an isolated, dedicated Wi-Fi network and stream UDP packets at 60 Hz to your PC. If you use a **new router**, you must configure the router settings to match the firmware parameters.
+The receiver firmware on **Ahmed Board** is configured to connect to a Wi-Fi network, receive CSI from the router, and stream UDP packets to the host PC or cloud.
 
 ```
 +---------------------------------------------------------------------------------------+
@@ -93,7 +93,7 @@ The receiver firmware on **Sabi Board** is configured to connect to an isolated,
 2. Set **SSID Name:** `Project_CSI_Router`.
 3. Set **Channel:** Select **`11`** manually.  
    > [!IMPORTANT]
-   > Do **NOT** leave the channel on "Auto". Ali Board sends CSI frames strictly on **Channel 11**. If the router hops to Channel 1 or 6, Sabi Board will stop receiving CSI frames!
+   > Do **NOT** leave the channel on "Auto". Ali Board sends CSI frames strictly on **Channel 11**.
 4. Set **Channel Bandwidth:** **`20 MHz`** (or `HT20`).
 5. Set **Security:** `WPA2-PSK` with `AES` (or `CCMP`).
 6. Set **Pre-Shared Key (Password):** `12345678`.
@@ -110,7 +110,7 @@ The receiver firmware on **Sabi Board** is configured to connect to an isolated,
    *(The router will reboot. Your laptop will reconnect on the new `192.168.2.X` subnet).*
 
 #### Step 2.4: Ensure PC Gets IP `192.168.2.2`
-Because Sabi Board sends UDP packets specifically to `192.168.2.2:9000`, the PC must hold IP `192.168.2.2`.
+Because Ahmed Board can send UDP packets to `192.168.2.2:9000`, the PC may hold IP `192.168.2.2` when using that network setup.
 - In the router's **DHCP Static Reservation / IP Binding** menu:
   - Add your laptop Ethernet MAC address and bind it to `192.168.2.2`.
 - *Alternatively*, you can assign `192.168.2.2` as a Static IP directly in Windows on your Ethernet adapter:
@@ -130,7 +130,7 @@ Because Windows prioritizes the lowest metric for default web traffic, **the lap
 ### The Solution: Assign Ethernet Interface Metric 500
 By setting the Ethernet interface metric to `500`:
 - **Wi-Fi (Metric 50):** Handles 100% of Internet browsing, GitHub, Google, and downloads.
-- **Ethernet 2 (Metric 500):** Exclusively handles the high-speed local `192.168.2.0/24` CSI UDP packet stream from Sabi Board.
+- **Ethernet 2 (Metric 500):** Exclusively handles the high-speed local `192.168.2.0/24` CSI UDP packet stream.
 - Both connections operate simultaneously with zero drops.
 
 ### How to Apply the Fix
@@ -162,13 +162,12 @@ By setting the Ethernet interface metric to `500`:
 | Name | Silicon | USB UART | Operating Role | Flashing Procedure |
 | :--- | :--- | :--- | :--- | :--- |
 | **Ali Board** | ESP32-D0WD-V3 | CP2102 (`COM6`) | **Transmitter (TX):** Broadcasts 60 Hz ESP-NOW packets on Channel 11. | Hold BOOT button $\rightarrow$ press/release EN $\rightarrow$ release BOOT $\rightarrow$ run flash script. |
-| **Sabi Board** | ESP32-D0WD-V3 | CP2102 (`COM4`) | **Receiver (RX):** Joins router Wi-Fi, extracts subcarriers, streams UDP 9000. | Automatic flashing via ESP-IDF DTR/RTS lines (no buttons needed). |
-| **Board 2 (Spare)** | ESP8266EX | CP2102 | **Incompatible:** No CSI API support in ESP-IDF. | Do not use for CSI experiments. |
+| **Ahmed Board** | ESP32 | USB/CP2102 | **Receiver (RX):** Joins router Wi-Fi, captures CSI, and streams UDP/cloud data. | Flash using the `csi_recv_router` firmware. |
 
 ### Operational Topography
 ```
 +-------------------+                                +-------------------+
-|  Ali Board (TX)   |                                |  Sabi Board (RX)  |
+|  Ali Board (TX)   |                                |  Ahmed Board (RX)  |
 |  NodeMCU-32S ESP32|  ====== 2.4 GHz Channel 11 ===>|  NodeMCU-32S ESP32|
 |  Powered via 5V   |       (Line of Sight / Room)   |  Powered via USB  |
 +-------------------+                                +---------+---------+
@@ -194,7 +193,7 @@ By setting the Ethernet interface metric to `500`:
 ```
 
 ### Physical Placement Guidelines for Testing
-- **Ali Board (TX)** and **Sabi Board (RX)** should be placed **2 to 3 meters apart**, elevated 1.0 to 1.5 meters above the floor (e.g., on tables or shelves).
+- **Ali Board (TX)** and **Ahmed Board (RX)** should be placed **2 to 3 meters apart**, elevated 1.0 to 1.5 meters above the floor (e.g., on tables or shelves).
 - Avoid placing metal objects directly between the boards.
 - For walking experiments: Walk back and forth across the line connecting TX and RX to trigger Doppler perturbations across the Fresnel zones.
 
@@ -216,7 +215,7 @@ If you use a router where you cannot change the SSID/Password to `Project_CSI_Ro
    #define CONFIG_CSI_UDP_SSID         "Your_Router_SSID"  // Your Router SSID
    #define CONFIG_CSI_UDP_PASSWORD     "Your_Password"     // Your Router Password
    ```
-3. Re-flash Sabi Board (COM4):
+3. Re-flash Ahmed Board with the `csi_recv_router` firmware:
    ```powershell
    $env:IDF_TOOLS_PATH='E:\Espressif'
    cd firmware\esp-csi\examples\get-started\csi_recv
@@ -242,7 +241,7 @@ If you use a router where you cannot change the SSID/Password to `Project_CSI_Ro
 ### What Is Fully Implemented & Working
 1. **Low-Latency Wi-Fi UDP Transport:** Completely replaced the UART/serial bottleneck. Hardware-tested at **$99.8\%$ packet delivery** and **$1.29\text{ ms}$ interval jitter**.
 2. **Autonomous Transmitter:** Ali Board operates autonomously from any 5V USB power source on Channel 11.
-3. **CSI Extraction Engine:** Sabi Board captures 128 complex subcarrier pairs ($256$ signed 8-bit integers) per frame and extracts packet sequence IDs directly from payload.
+3. **CSI Extraction Engine:** Ahmed Board captures router-to-ESP CSI and streams packet data to UDP or cloud storage.
 4. **Interactive Web Studio ([tools/csi_dashboard.py](file:///e:/Vli/PROJECTS/Project 2 - wifi sensing/tools/csi_dashboard.py)):**
    - Built with modern Tailwind CSS v4 and Inter typography.
    - Live animated 128-subcarrier canvas monitor updating at 60 FPS.
@@ -268,7 +267,6 @@ If you use a router where you cannot change the SSID/Password to `Project_CSI_Ro
 
 ### Technical Hardware Specifications
 - **Ali Board (TX):** NodeMCU-32S, ESP32-D0WD-V3, silicon rev 3.1, 40 MHz crystal, 4 MB flash, MAC `ec:64:c9:7b:0b:a0`. Broadcasts ESP-NOW action frames to locally administered MAC `1a:00:00:00:00:00`.
-- **Sabi Board (RX):** NodeMCU-32S, ESP32-D0WD-V3, silicon rev 3.1, 40 MHz crystal, 4 MB flash, native MAC `28:56:2f:49:59:58`.
 - **Operating Channel:** 2.4 GHz Channel 11 (`CONFIG_LESS_INTERFERENCE_CHANNEL = 11`), HT20 bandwidth (`WIFI_BW_HT20`), MCS0 Long Guard Interval (`WIFI_PHY_RATE_MCS0_LGI`).
 
 ### Data Transport Evolution: Serial vs. UDP
@@ -323,7 +321,7 @@ Analysis of the 4 captured datasets using [tools/check_csi_signatures.py](file:/
 | **`tools/fix_dual_network.bat`**| Windows Helper | 1-click batch script to assign Interface Metric 500 to Ethernet 2, resolving the dual-network conflict. |
 | **`tools/check_csi_signatures.py`**| Signal Analysis | Extracts amplitude matrices, strips invalid subcarrier 0, and computes subcarrier temporal variances. |
 | **`tools/analyze_recorded.py`**| Data Quality | Batch script reporting delivery rate, packet counts, duration, and RSSI statistics on recorded CSV files. |
-| **`firmware/esp-csi-m3-udp.patch`**| Firmware Patch | Complete git diff of the event-driven UDP streaming receiver firmware for Sabi Board. |
+| **`firmware/esp-csi-m3-udp.patch`**| Firmware Patch | Complete git diff of the event-driven UDP streaming receiver firmware. |
 | **`docs/m2-data-quality.md`** | Quality Standards | Documentation defining data validation gates, packet loss thresholds, and serial vs. UDP findings. |
 | **`hardware/board-inventory.md`**| Hardware Registry | Silicon specifications, MAC addresses, and risk registry for all physical boards. |
 
@@ -333,8 +331,8 @@ Analysis of the 4 captured datasets using [tools/check_csi_signatures.py](file:/
 
 | Milestone | Status | Verified Evidence |
 | :--- | :---: | :--- |
-| **M0: Hardware Characterization** | **Completed** | Full silicon interrogation logged in `hardware/board-inventory.md`. Identified Ali Board (`ec:64:c9:7b:0b:a0`), Sabi Board (`28:56:2f:49:59:58`), and ESP8266 spare. |
-| **M1: Build & Flash Toolchain** | **Completed** | ESP-IDF v5.4.4 verified; firmware compiled and flashed to Ali Board (TX) and Sabi Board (RX). |
+| **M0: Hardware Characterization** | **Completed** | Current inventory documented in `hardware/board-inventory.md`: Ali Board and Ahmed Board. |
+| **M1: Build & Flash Toolchain** | **Completed** | ESP-IDF v5.4.4 verified; firmware compiled for Ali Board (TX) and Ahmed Board (router RX). |
 | **M2: Serial Quality Measurement** | **Completed** | `docs/m2-data-quality.md` confirmed UART ceiling on HT40 @ 100 Hz; established 60 Hz HT20 serial baseline. |
 | **M3-P1: UDP Transport Overhaul** | **Completed** | Firmware patched; achieved **99.8% delivery** and **1.29 ms jitter** in `data/csi_udp_ht20_60hz.csv`. |
 | **M3-P2: Invalid First-Word Mitigation** | **Completed** | Subcarrier 0 discard logic verified in `tools/check_csi_signatures.py`. |
@@ -353,8 +351,6 @@ Analysis of the 4 captured datasets using [tools/check_csi_signatures.py](file:/
    - *Issue:* Plugging Ethernet into an offline router cuts off laptop Internet.
    - *Mitigation:* Solved by setting `Ethernet 2` metric to `500` via `tools/fix_dual_network.bat`.
 2. **Two-Node Single-Link Limitation:**
-   - *Issue:* Only 1 TX and 1 RX are available (ESP8266 cannot participate).
-   - *Mitigation:* Focus graduation project on single-link activity recognition (presence, walking, gesture detection). If spatial 2D localization is desired later, acquire one additional classic ESP32 board.
 3. **End-to-End Inference Loop Incomplete:**
    - *Issue:* Dashboard visualizes signals but does not output activity predictions.
    - *Mitigation:* Ready to implement `tools/preprocess_csi.py` and train the machine learning classifier using the 4 captured datasets.
