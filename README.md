@@ -22,13 +22,26 @@
 
 The latest milestone turns the hardware-recorded CSI stream into an ML-ready dataset. It adds a six-stage cleaning pipeline (CSI parsing, null-subcarrier masking, Hampel despiking, 0.2–10 Hz Butterworth filtering, z-score normalization, and spatial PCA), validation reports comparing empty-room and walking recordings, and a sliding-window feature extractor. The resulting `data/extracted_features.csv` contains **656 labeled feature vectors with no missing values** for downstream classifier development.
 
+### WiFall transfer study
+
+The repository also includes a reproducible **binary Still/Motion** transfer experiment comparing public WiFall ESP32-S3 captures with the in-house ESP32-WROOM-32 recordings. It uses shared CSI parsing/features, person- and recording-disjoint evaluation, and training-only scaling; run `python tools/wifall_transfer.py --download-wifall` to download WiFall and generate the model/results. See [the experiment guide](docs/wifall-transfer.md) for the first run's results: the selected candidate missed all held-out native motion windows, so it is **not ready for dashboard deployment**. This binary task is **not fall detection**.
+
+For the project's broader multi-class motion goal, [the WiFall similarity report](docs/wifall_similarity_report.pdf) compares the original activity taxonomies and matched walking features, and recommends how to expand native recordings before using WiFall for augmentation. Regenerate it with `python tools/generate_wifall_similarity_report.py --download-wifall`; its Markdown source is `docs/wifall_similarity_report.md`.
+
+The [WiFall re-benchmark report](docs/wifall_rebenchmark_report.pdf) reruns the
+prior report's in-domain and bidirectional transfer accuracy measures using the
+shared feature pipeline and group-disjoint splits. It also reports balanced
+accuracy to show the effect of class imbalance; its results are not a controlled
+apples-to-apples comparison with the earlier report. Regenerate it with
+`python tools/generate_wifall_rebenchmark.py` after creating the feature table.
+
 ---
 
 ## 🏛️ System Architecture
 
 ```mermaid
 flowchart LR
-    A["Ali Board (TX)<br/>ESP32 NodeMCU-32S<br/>(ESP-NOW 60Hz, Ch11)"] -->|"Multipath RF Distortions<br/>(Human Body Reflections)"| B["Sabi Board (RX)<br/>ESP32 NodeMCU-32S<br/>(CSI Promiscuous Sniffer)"]
+    A["Ali Board (TX)<br/>ESP32 NodeMCU-32S<br/>(ESP-NOW 60Hz, Ch11)"] -->|"Multipath RF Distortions<br/>(Human Body Reflections)"| B["Ahmed Board (RX)<br/>ESP32 Router-Connected Receiver"]
     B -->|"Wi-Fi STA (UDP Port 9000)<br/>58.8 pkt/s Unicast"| C["Dedicated TEData Router<br/>(Project_CSI_Router)<br/>192.168.2.1"]
     C -->|"100 Mbps Ethernet<br/>Isolated CSI Subnet"| D["Host PC / Laptop<br/>(192.168.2.2:9000)<br/>Dual-Network Protected"]
     D --> E["CSI Sensing Studio<br/>tools/csi_dashboard.py<br/>(Tailwind v4 UI, Port 8080)"]
@@ -55,7 +68,7 @@ flowchart LR
 - **Status:** **100% Hardware-Verified & Certified.**
 - **Completed Deliverables:**
   1. **Transmitter Node ("Ali Board"):** ESP32 configured with ESP-IDF v5.4.4 transmitting ESP-NOW frames at **60 Hz** on Channel 11 (HT20 bandwidth). Powered autonomously from any 5V USB power bank with no PC data link required.
-  2. **Receiver Node ("Sabi Board"):** ESP32 configured with promiscuous CSI capture, extracting 128 complex subcarrier values and streaming UDP packets to the host PC on port 9000.
+  2. **Receiver Node ("Ahmed Board"):** ESP32 configured to connect to the router, capture CSI, and stream it to UDP or the cloud.
   3. **High-Speed UDP Transport:** Proven **99.8% packet delivery rate** with a median jitter of 1.29 ms, resolving USB-serial UART bottleneck.
   4. **Dual-Network Isolation:** Automated scripts (`tools/fix_csi_network.bat`) assigning static IP `192.168.2.2` with zero default gateway, keeping host home Wi-Fi Internet intact.
   5. **CSI Sensing Studio Web Dashboard:** Standalone HTTP server (`tools/csi_dashboard.py` on port 8080) with Tailwind CSS v4, live 128-subcarrier visualizer, instant dataset recorder, and file analyzer.
@@ -128,7 +141,7 @@ pip install -r requirements.txt
 ### 2. Connect the Physical Hardware
 1. **Router:** Power on the dedicated router (`Project_CSI_Router`). Connect an Ethernet cable from **LAN 1** into your laptop.
 2. **Ali Board (TX):** Plug into any 5V USB wall adapter or portable power bank anywhere in the room.
-3. **Sabi Board (RX):** Plug into your laptop via Micro-USB (COM port).
+3. **Ahmed Board (RX):** Connect it to a 5V power source and configure it to join the target Wi-Fi network.
 4. **Network Optimizer (Run once as Admin):**
    - Right-click `tools/fix_csi_network.bat` and select **"Run as administrator"**.
    - *(Locks Ethernet to static 192.168.2.2 with no gateway, keeping home Wi-Fi Internet working!)*
@@ -189,7 +202,7 @@ The feature matrix is written to `data/extracted_features.csv` and can be loaded
 │   ├── fix_csi_network.bat               # Windows 1-click dual-network optimizer (Admin)
 │   ├── fix_csi_network.ps1               # PowerShell network optimizer script
 │   └── tailwind.js                       # Local offline Tailwind CSS runtime
-├── build_flash_recv.bat                  # 1-click ESP-IDF build & flash helper for Sabi Board
+├── build_flash_recv.bat                  # 1-click ESP-IDF build & flash helper for Ahmed Board
 ├── HANDOVER.md                           # Detailed engineering handover notes
 ├── TEAM_SETUP_AND_STATUS_REPORT.md       # Teammate router setup & technical status report
 └── requirements.txt                      # Python dependencies
@@ -205,7 +218,7 @@ The feature matrix is written to `data/extracted_features.csv` and can be loaded
 - **Transmit Protocol:** ESP-NOW 60 Hz (`1a:00:00:00:00:00`)
 - **Transport:** UDP Unicast to `192.168.2.2:9000` via AP `Project_CSI_Router`
 
-To flash Sabi Board (RX) from clean clone:
+To flash Ahmed Board (RX) from clean clone:
 ```bash
 # Apply patch to external esp-csi repo
 cd firmware/esp-csi

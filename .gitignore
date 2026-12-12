@@ -24,3 +24,9 @@ tools/read_serial.py
 
 # Incomplete / corrupt recording attempts
 data/empty_room_20261103_*.csv
+
+# Public dataset downloads and generated WiFall transfer artifacts
+data/external/wifall/
+outputs/wifall_transfer/
+outputs/wifall_similarity/
+outputs/wifall_rebenchmark/

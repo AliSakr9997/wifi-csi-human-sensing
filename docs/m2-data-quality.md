@@ -3,7 +3,6 @@
 **Date:** 2026-10-18
 **Author:** Embedded & CSI Engineer
 **Hardware:** Board 1 = transmitter (`csi_send`, ESP32-D0WD-V3, MAC `1a:00:00:00:00:00`),
-Board 3 = receiver (`csi_recv`, ESP32-D0WD-V3, COM4)
 **Firmware:** `espressif/esp-csi` → `examples/get-started/{csi_send,csi_recv}`
 **Toolchain:** ESP-IDF v5.4.4, target `esp32`
 **Tools:** `tools/csi_capture.py` (logger), `tools/csi_analyze.py` (analysis)
