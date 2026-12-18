@@ -27,6 +27,14 @@ data/empty_room_20261103_*.csv
 
 # Public dataset downloads and generated WiFall transfer artifacts
 data/external/wifall/
+data/external/esp32-wifi-csi-presence/
 outputs/wifall_transfer/
 outputs/wifall_similarity/
 outputs/wifall_rebenchmark/
+outputs/csi_mlp_evaluation/
+outputs/wifall_cnn_evaluation/
+outputs/sabry_motion/
+.pio/
+
+# Locally collected CSI recordings remain on this device
+/data/*.csv

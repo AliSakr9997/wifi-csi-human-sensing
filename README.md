@@ -35,17 +35,37 @@ accuracy to show the effect of class imbalance; its results are not a controlled
 apples-to-apples comparison with the earlier report. Regenerate it with
 `python tools/generate_wifall_rebenchmark.py` after creating the feature table.
 
+The [WiFall-only CNN evaluation](docs/wifall_cnn_evaluation.md) uses raw
+CSI-amplitude windows and leave-one-person-out testing; it does not read
+in-house recordings. Run `python tools/train_wifall_cnn.py` to preprocess and
+evaluate WiFall. This public dataset's radio link still differs from the
+planned router-to-ESP32-S3 setup.
+
+### Sabry ESP32-S3 router CSI motion detector
+
+The `firmware/sabry` project connects an ESP32-S3 station named `Sabry` to a
+2.4 GHz router, captures CSI from received packets, and runs an on-device
+`MOVING` / `NO_MOTION` classifier trained only on a public ESP32-S3 CSI dataset.
+See [the Sabry model and setup guide](docs/sabry-motion-model.md) for training,
+flashing, and local Wi-Fi provisioning. No router Ethernet access or router
+configuration changes are required.
+
 ---
 
 ## 🏛️ System Architecture
 
+### Planned target CSI link
+
+The target experiment uses the Wi-Fi router as the transmitter and an ESP32-S3
+as the CSI receiver. This replaces the earlier ESP32-to-ESP32 training link;
+the existing recordings do not yet validate the new radio path.
+
 ```mermaid
 flowchart LR
-    A["Ali Board (TX)<br/>ESP32 NodeMCU-32S<br/>(ESP-NOW 60Hz, Ch11)"] -->|"Multipath RF Distortions<br/>(Human Body Reflections)"| B["Ahmed Board (RX)<br/>ESP32 Router-Connected Receiver"]
-    B -->|"Wi-Fi STA (UDP Port 9000)<br/>58.8 pkt/s Unicast"| C["Dedicated TEData Router<br/>(Project_CSI_Router)<br/>192.168.2.1"]
-    C -->|"100 Mbps Ethernet<br/>Isolated CSI Subnet"| D["Host PC / Laptop<br/>(192.168.2.2:9000)<br/>Dual-Network Protected"]
-    D --> E["CSI Sensing Studio<br/>tools/csi_dashboard.py<br/>(Tailwind v4 UI, Port 8080)"]
-    E --> F["Role 2 & 3 ML Pipeline<br/>Preprocessing, Features &<br/>Activity Classification"]
+    A["Wi-Fi Router (AP)<br/>CSI transmitter"] -->|"Router-to-ESP32-S3 CSI<br/>Human-motion channel changes"| B["ESP32-S3<br/>CSI receiver"]
+    B -->|"CSI packets / capture files"| C["Host PC<br/>Parsing, cleaning & windows"]
+    C --> D["Group-disjoint activity model<br/>Evaluation before deployment"]
+    D --> E["CSI Sensing Studio<br/>Live inference after validation"]
 ```
 
 ---

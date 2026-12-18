@@ -7,3 +7,4 @@ scikit-learn>=1.4.0
 pyserial>=3.5
 huggingface_hub>=0.23.0
 fpdf2>=2.7.0
+torch>=2.2
