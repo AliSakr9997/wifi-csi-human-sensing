@@ -239,3 +239,8 @@ build_flash_recv.bat
 
 ---
 *Developed as part of the Senior Graduation Project on Ambient AI Sensing.*
+
+
+## ESP32-S3 CSI sensing stack
+
+A standalone ESP32-S3 CSI collector, PC dashboard, simulator, and setup guides are available in [projects/esp32-s3-csi](projects/esp32-s3-csi/README.md).

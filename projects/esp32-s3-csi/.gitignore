@@ -1,0 +1,37 @@
+# Python
+pc/.venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.local
+
+# ESP-IDF generated configuration and build products
+sdkconfig
+sdkconfig.old
+build*/
+managed_components/
+*.bin
+*.elf
+*.map
+
+# AI training artifacts (ship in rules mode; train locally)
+pc/ai/model.pt
+pc/ai/data/
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Node / build
+node_modules/
+out/
+
+# Local captures
+*.log
+*.pcap
+*.pcapng

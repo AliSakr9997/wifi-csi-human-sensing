@@ -1,0 +1,53 @@
+menu "WiFi CSI Node Configuration"
+
+    config CSI_STATION_MODE
+        bool "Station mode (connect to existing 2.4 GHz Wi-Fi router)"
+        default y
+        help
+            Enable to join an existing 2.4 GHz Wi-Fi router so your PC and ESP32-S3
+            share the same network. If the connection fails after retries, the node
+            automatically falls back to SoftAP mode.
+
+    config CSI_STA_SSID
+        string "Router Wi-Fi SSID"
+        default "YOUR_WIFI_SSID"
+        depends on CSI_STATION_MODE
+
+    config CSI_STA_PASSWORD
+        string "Router Wi-Fi Password"
+        default "YOUR_WIFI_PASSWORD"
+        depends on CSI_STATION_MODE
+
+    config CSI_STA_MAX_RETRY
+        int "STA connection retry count before AP fallback"
+        default 10
+        range 1 50
+        depends on CSI_STATION_MODE
+
+    config CSI_AP_CHANNEL
+        int "SoftAP fallback Wi-Fi channel"
+        default 6
+        range 1 13
+
+    config CSI_UDP_PORT
+        int "UDP port for pings, discovery, and CSI stream"
+        default 5566
+        range 1024 65535
+
+    config CSI_PC_TIMEOUT_MS
+        int "Stop streaming if PC is silent for (ms)"
+        default 2500
+        range 500 30000
+
+    config CSI_ONLY_PC_MAC
+        bool "In AP mode, filter CSI to connected PC MAC"
+        default y
+
+    config CSI_APPLY_TX_POWER_FROM_PING
+        bool "Apply TX power byte carried in SC ping packets"
+        default n
+        help
+            Disabled by default for stability on generic routers. When enabled,
+            accepts 8..84 (0.25 dBm units) from PC 'SC' pings.
+
+endmenu
